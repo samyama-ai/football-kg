@@ -31,17 +31,26 @@ We loaded tournaments, teams, players and goals from DataHub's World Cup dataset
 ```cypher
 MATCH (g:Goal)-[:SCORED_BY]->(p:Player)
 WHERE g.own_goal = false
-RETURN p.name AS player, count(g) AS goals
-ORDER BY goals DESC LIMIT 5
+WITH p, count(g) AS goals
+WHERE goals >= 14
+RETURN CASE WHEN p.given_name = 'not applicable' THEN p.family_name
+            ELSE p.given_name + ' ' + p.family_name END AS player,
+       goals
+ORDER BY goals DESC, player
 ```
 
-| Player | Goals |
-|--------|-------|
-| **Miroslav Klose** | **16** |
+| player | goals |
+|---|---|
+| **Marta** | **17** |
+| Miroslav Klose | 16 |
 | Ronaldo | 15 |
-| Gerd Muller | 14 |
-| Just Fontaine | 13 |
-| Pele | 12 |
+| Abby Wambach | 14 |
+| Birgit Prinz | 14 |
+| Gerd Müller | 14 |
+
+The published graph holds the men's and the women's World Cups, so Marta leads.
+Players carry `given_name` and `family_name`; a player known by one name has
+`given_name` set to `not applicable`.
 
 **Flat stat tables give you a leaderboard. A graph gives you connections** -- champion succession, manager lineages, goal-scoring paths across 90 years of World Cup history. Powered by [Samyama Graph](https://github.com/samyama-ai/samyama-graph).
 
@@ -106,19 +115,89 @@ Prefer to build from the DataHub CSVs instead of the snapshot? See
 
 ## Example Queries
 
-```cypher
--- Top World Cup winners (men's + women's; Germany and West Germany are
--- distinct Team nodes, matching how the source data models them)
-MATCH (t:Tournament)-[:WON_BY]->(team:Team)
-RETURN team.name, count(t) AS titles
-ORDER BY titles DESC LIMIT 5
--- Brazil (5), United States (4), Italy (4), Argentina (3), Germany (3)
+Each was run on Samyama Graph v1.20.0 against the published `football.sgsnap`
+(`kg-snapshots-v8`, the file the Quick Start imports: 16,150 nodes, 12,384
+edges). Ties are kept with a threshold rather than cut by `LIMIT`, and every
+`ORDER BY` ends on a name.
 
--- Busiest stadiums
-MATCH (m:Match)-[:PLAYED_AT]->(s:Stadium)
-RETURN s.name, s.city, count(m) AS matches
-ORDER BY matches DESC LIMIT 5
+**Which teams have won the most World Cups (men's and women's)?** The published
+snapshot has no `WON_BY` edge, so this reads the tournament's `winner`.
+Germany and West Germany are separate, as in the source data.
+
+```cypher
+MATCH (t:Tournament)
+WITH t.winner AS winner, count(t) AS titles
+WHERE titles >= 3
+RETURN winner, titles
+ORDER BY titles DESC, winner
 ```
+
+| winner | titles |
+|---|---|
+| Brazil | 5 |
+| Italy | 4 |
+| United States | 4 |
+| Argentina | 3 |
+| Germany | 3 |
+| West Germany | 3 |
+
+**Which stadiums have hosted the most World Cup matches?**
+
+```cypher
+MATCH (m:Match)-[:PLAYED_AT]->(s:Stadium)
+WITH s, count(m) AS matches
+WHERE matches >= 14
+RETURN s.name AS stadium, s.city AS city, matches
+ORDER BY matches DESC, stadium
+```
+
+| stadium | city | matches |
+|---|---|---|
+| Estadio Azteca | Mexico City | 19 |
+| Parc des Princes | Paris | 16 |
+| Estádio do Maracanã | Rio de Janeiro | 15 |
+| Estadio Jalisco | Guadalajara | 14 |
+| Waldstadion | Frankfurt | 14 |
+
+**Which World Cups had the most goals?** Two hops: goal → match → tournament.
+Own goals are included.
+
+```cypher
+MATCH (g:Goal)-[:SCORED_IN]->(:Match)-[:IN_TOURNAMENT]->(t:Tournament)
+WITH t, count(g) AS goals
+WHERE goals >= 161
+RETURN t.name AS tournament, goals
+ORDER BY goals DESC, tournament
+```
+
+| tournament | goals |
+|---|---|
+| 2022 FIFA Men's World Cup | 172 |
+| 1998 FIFA Men's World Cup | 171 |
+| 2014 FIFA Men's World Cup | 171 |
+| 2018 FIFA Men's World Cup | 169 |
+| 2002 FIFA Men's World Cup | 161 |
+
+**Which countries have hosted more than one World Cup?**
+
+```cypher
+MATCH (t:Tournament)-[:HOSTED_BY]->(c:Country)
+WITH c, count(t) AS tournaments
+WHERE tournaments >= 2
+RETURN c.name AS host, tournaments
+ORDER BY tournaments DESC, host
+```
+
+| host | tournaments |
+|---|---|
+| France | 3 |
+| United States | 3 |
+| Brazil | 2 |
+| China | 2 |
+| Germany | 2 |
+| Italy | 2 |
+| Mexico | 2 |
+| Sweden | 2 |
 
 See the full **[100-query showcase](docs/100-queries.md)** -- from single-table aggregations to network intelligence that SQL cannot express.
 
