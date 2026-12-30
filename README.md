@@ -70,6 +70,29 @@ New here? Start with the guides:
 
 ## Schema
 
+<!-- schema:begin -->
+<!-- samyama schema football.sgsnap | Samyama Graph v1.20.0 | sha256 090ebc8ec6232ceaee18834527b80b46c9e1a260601d1ff034dbd2130d1b519c | 2026-12-24 -->
+```mermaid
+graph LR
+    Country["Country<br/>31"]
+    Goal["Goal<br/>3637"]
+    Manager["Manager<br/>475"]
+    Match["Match<br/>1248"]
+    Player["Player<br/>10401"]
+    Stadium["Stadium<br/>240"]
+    Team["Team<br/>88"]
+    Tournament["Tournament<br/>30"]
+    Goal -->|"SCORED_BY (3637)"| Player
+    Goal -->|"SCORED_IN (3637)"| Match
+    Match -->|"AWAY_TEAM (1248)"| Team
+    Match -->|"HOME_TEAM (1248)"| Team
+    Match -->|"IN_TOURNAMENT (1248)"| Tournament
+    Match -->|"PLAYED_AT (1248)"| Stadium
+    Team -->|"FROM (88)"| Country
+    Tournament -->|"HOSTED_BY (30)"| Country
+```
+<!-- schema:end -->
+
 **12 node labels** -- Player (10,401), Manager (475), Referee (493), Goal (3,637), Booking (3,178), Substitution (10,222), PenaltyKick (396), Stadium (240), Team (88), Match (1,248), Country (110), Tournament (30)
 
 **19 edge types** -- IN_TOURNAMENT, HOME_TEAM, AWAY_TEAM, PLAYED_AT, HOSTED_BY, WON_BY, FINISHED, IN_GROUP, PLAYED_FOR, SCORED_IN, SCORED_BY, FOR_TEAM, IN_MATCH, BOOKED, INVOLVES, TAKEN_BY, FROM
