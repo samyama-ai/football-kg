@@ -244,10 +244,50 @@ Register it with Claude and ask questions in natural language — see **[docs/QU
 | DataHub World Cup Datasets | [datahub.io/collections/football](https://datahub.io/collections/football) |
 | Contact | [samyama.dev/contact](https://samyama.dev/contact) |
 
+## Provenance
+
+- **Upstream source:** the CSVs the loader reads (`etl/loader.py`) are the tables of
+  **[The Fjelstul World Cup Database](https://github.com/jfjelstul/worldcup)** by Joshua C.
+  Fjelstul, as republished by DataHub at
+  [datahub.io/football/worldcup](https://datahub.io/football/worldcup). The file names
+  (`tournaments.csv`, `squads.csv`, `bookings.csv`, `penalty_kicks.csv`,
+  `tournament_standings.csv`, ...), the `not applicable` placeholder and the counts all match
+  that database: 30 tournaments (22 men's, 1930–2022; 8 women's, 1991–2019), 1,248 matches and
+  3,637 goals, as DataHub's
+  [World Cup database page](https://datahub.io/commons/world-cup-database) describes it and as
+  the Schema section above counts it.
+- **What was taken:** the eight required and up to six optional tables listed under
+  *Data source* above, loaded as-is into 12 node labels and 19 edge types.
+- **Version and date:** not recorded in this repository. The upstream database's own
+  citation is "The Fjelstul World Cup Database v.1.2.0", July 19, 2023, and DataHub notes it
+  does not yet cover the 2023 women's or 2026 men's tournaments, which agrees with the 30
+  tournaments here.
+- **Derived from it:** the snapshot `football.sgsnap` (release `kg-snapshots-v8`, 16,150 nodes,
+  12,384 edges) and the [published dataset](https://huggingface.co/datasets/VaidhyaMegha/football-kg)
+  (`v1.0`), both a subset of the schema.
+
+## Licence analysis
+
+| Part | Licence | Redistribution | Commercial use | Attribution | Share-alike |
+|---|---|---|---|---|---|
+| Code in this repository | Apache-2.0 ([`LICENSE`](LICENSE)) | allowed | allowed | keep the licence and notices | no |
+| Upstream data, as stated by its publishers on 2026-12-29 | **CC BY-SA 4.0** ([Fjelstul repository](https://github.com/jfjelstul/worldcup); [DataHub](https://datahub.io/football/worldcup); [licence text](https://creativecommons.org/licenses/by-sa/4.0/)) | allowed | allowed | required: credit Joshua C. Fjelstul, Ph.D., "© 2023 Joshua C. Fjelstul, Ph.D.", link the licence and the repository, and say what was changed | yes: adaptations must be shared under CC BY-SA 4.0 |
+
+**This disagrees with what the repository said before.** The loader's docstring, this README
+and the published dataset's card all name the data licence as **PDDL**, citing
+[datahub.io/collections/football](https://datahub.io/collections/football). That collection
+page, read on 2026-12-29, states no licence for its World Cup entries, and the DataHub pages
+that carry these files state CC BY-SA 4.0, taken from the Fjelstul database. No PDDL statement
+for these files was found. If CC BY-SA 4.0 is right, the snapshot and the published dataset are
+adaptations, and would need the attribution above and to be shared under CC BY-SA 4.0 rather
+than PDDL. That is for the repository owner to confirm before the dataset is redistributed
+further.
+
 ## License
 
 Apache 2.0 covers the **code** in this repository. The **data** is a separate matter: it comes
 from the DataHub World Cup Datasets under **PDDL** (Open Data Commons Public Domain Dedication
 and License), and PDDL -- not Apache 2.0 -- is what governs the
 [published dataset](https://huggingface.co/datasets/VaidhyaMegha/football-kg) and any
-redistribution of it.
+redistribution of it. *See the Licence analysis above: the upstream pages checked on
+2026-12-29 state CC BY-SA 4.0 for these files, not PDDL.*
